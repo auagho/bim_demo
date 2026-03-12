@@ -8,7 +8,6 @@ import {
   setActiveModel,
 } from "./viewer/highlighter";
 import { extractEquipmentFromModel } from "./viewer/ifc-extractor";
-import { updateMappings, fetchMappings } from "./ems/api";
 import { setMappings, findByExpressId } from "./ems/mapping";
 import { initPanel, showEquipmentInfo, clearPanel } from "./ui/panel";
 import { initEventLog, addLogEntry } from "./ui/event-log";
@@ -108,23 +107,12 @@ async function main() {
       addLogEntry(`${equipment.length}개 MEP 요소 발견`, "success");
 
       if (equipment.length > 0) {
-        try {
-          await updateMappings(equipment);
-          const mappings = await fetchMappings();
-          setMappings(mappings);
-          renderTree();
-          addLogEntry(
-            `설비 매핑 ${mappings.length}건 등록 완료 - 좌측 목록에서 클릭하세요`,
-            "success"
-          );
-        } catch {
-          setMappings(equipment);
-          renderTree();
-          addLogEntry(
-            "백엔드 매핑 등록 실패 - 로컬 데이터로 표시합니다",
-            "warning"
-          );
-        }
+        setMappings(equipment);
+        renderTree();
+        addLogEntry(
+          `설비 매핑 ${equipment.length}건 등록 완료 - 좌측 목록에서 클릭하세요`,
+          "success"
+        );
       }
     } catch (err) {
       addLogEntry(`IFC 로드 실패: ${err}`, "error");

@@ -5,60 +5,48 @@ import type {
   MappingEntry,
   CommandHistory,
 } from "./types";
-
-const BASE = "/api";
+import { getMappings, setMappings, findByTag } from "./mapping";
+import { generateStatus, processCommand, getCommandHistory } from "./mock-ems";
 
 export async function fetchEquipmentList(): Promise<EquipmentStatus[]> {
-  const res = await fetch(`${BASE}/equipment`);
-  if (!res.ok) throw new Error(`Failed to fetch equipment list: ${res.status}`);
-  return res.json();
+  return getMappings().map((m) =>
+    generateStatus(m.ems_tag, m.name, m.equipment_type, m.floor),
+  );
 }
 
 export async function fetchEquipmentStatus(
-  tag: string
+  tag: string,
 ): Promise<EquipmentStatus> {
-  const res = await fetch(`${BASE}/equipment/${encodeURIComponent(tag)}`);
-  if (!res.ok)
-    throw new Error(`Failed to fetch equipment status: ${res.status}`);
-  return res.json();
+  const mapping = findByTag(tag);
+  if (!mapping) throw new Error(`Equipment tag '${tag}' not found`);
+  return generateStatus(
+    mapping.ems_tag,
+    mapping.name,
+    mapping.equipment_type,
+    mapping.floor,
+  );
 }
 
 export async function sendCommand(
   tag: string,
-  cmd: CommandRequest
+  cmd: CommandRequest,
 ): Promise<CommandResponse> {
-  const res = await fetch(
-    `${BASE}/equipment/${encodeURIComponent(tag)}/command`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(cmd),
-    }
-  );
-  if (!res.ok) throw new Error(`Failed to send command: ${res.status}`);
-  return res.json();
+  const mapping = findByTag(tag);
+  if (!mapping) throw new Error(`Equipment tag '${tag}' not found`);
+  return processCommand(tag, cmd);
 }
 
 export async function fetchMappings(): Promise<MappingEntry[]> {
-  const res = await fetch(`${BASE}/mapping`);
-  if (!res.ok) throw new Error(`Failed to fetch mappings: ${res.status}`);
-  return res.json();
+  return getMappings();
 }
 
 export async function updateMappings(
-  mappings: MappingEntry[]
+  mappings: MappingEntry[],
 ): Promise<MappingEntry[]> {
-  const res = await fetch(`${BASE}/mapping`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mappings }),
-  });
-  if (!res.ok) throw new Error(`Failed to update mappings: ${res.status}`);
-  return res.json();
+  setMappings(mappings);
+  return mappings;
 }
 
 export async function fetchAllHistory(): Promise<CommandHistory[]> {
-  const res = await fetch(`${BASE}/history`);
-  if (!res.ok) throw new Error(`Failed to fetch history: ${res.status}`);
-  return res.json();
+  return getCommandHistory();
 }
