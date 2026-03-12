@@ -6,17 +6,19 @@ export async function setupIfcLoader() {
   const world = getWorld();
 
   const ifcLoader = components.get(OBC.IfcLoader);
+  const base = import.meta.env.BASE_URL;
+
   await ifcLoader.setup({
     autoSetWasm: false,
     wasm: {
-      path: "/web-ifc/",
+      path: `${base}web-ifc/`,
       absolute: true,
     },
   });
 
   const fragments = components.get(OBC.FragmentsManager);
 
-  const workerResp = await fetch("/worker.mjs");
+  const workerResp = await fetch(`${base}worker.mjs`);
   const workerBlob = await workerResp.blob();
   const workerFile = new File([workerBlob], "worker.mjs", {
     type: "text/javascript",

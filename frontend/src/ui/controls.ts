@@ -56,7 +56,7 @@ export function initControls(container: HTMLElement) {
       btn.textContent = "로딩 중...";
       btn.disabled = true;
       try {
-        await _onLoad("/models/sample.ifc");
+        await _onLoad(`${import.meta.env.BASE_URL}models/sample.ifc`);
         btn.textContent = "로드 완료";
       } catch {
         btn.textContent = "로드 실패";
@@ -69,14 +69,9 @@ export function initControls(container: HTMLElement) {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file || !_onLoad) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
-
     try {
-      const res = await fetch("/api/ifc/upload", { method: "POST", body: formData });
-      if (!res.ok) throw new Error("Upload failed");
-      const data = await res.json();
-      await _onLoad(`/api/ifc/${data.filename}`);
+      const url = URL.createObjectURL(file);
+      await _onLoad(url);
     } catch (err) {
       console.error("Upload error:", err);
     }
