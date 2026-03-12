@@ -395,8 +395,50 @@ body {
   padding: 8px;
 }
 
-.tree-floor {
-  margin-bottom: 8px;
+.tree-group {
+  margin-bottom: 2px;
+}
+
+.tree-group-header {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.tree-group-header:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tree-chevron {
+  display: inline-block;
+  font-size: 10px;
+  transition: transform 0.2s;
+  color: var(--text-secondary);
+}
+
+.tree-group:not(.collapsed) > .tree-group-header .tree-chevron {
+  transform: rotate(90deg);
+}
+
+.tree-group-body {
+  overflow: hidden;
+  max-height: 5000px;
+  transition: max-height 0.3s ease;
+}
+
+.tree-group.collapsed > .tree-group-body {
+  max-height: 0;
 }
 
 .tree-placeholder {
@@ -405,17 +447,6 @@ body {
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.8;
-}
-
-.tree-floor-label {
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.5px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .tree-badge {

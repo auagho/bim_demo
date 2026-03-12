@@ -52,24 +52,34 @@ export function renderTree() {
   body.innerHTML = Array.from(groups.entries())
     .map(
       ([type, items]) => `
-        <div class="tree-floor">
-          <div class="tree-floor-label">
+        <div class="tree-group collapsed">
+          <button class="tree-group-header" data-type="${type}">
+            <span class="tree-chevron">&#9656;</span>
             ${getIcon(type)} ${type}
             <span class="tree-badge">${items.length}</span>
+          </button>
+          <div class="tree-group-body">
+            ${items
+              .map(
+                (item) =>
+                  `<button class="tree-item" data-tag="${item.ems_tag}" title="${item.name} (ID: ${item.express_id})">
+                    <span class="tree-item-name">${item.name}</span>
+                    <span class="tree-item-type">${item.ifc_type}</span>
+                  </button>`
+              )
+              .join("")}
           </div>
-          ${items
-            .map(
-              (item) =>
-                `<button class="tree-item" data-tag="${item.ems_tag}" title="${item.name} (ID: ${item.express_id})">
-                  <span class="tree-item-name">${item.name}</span>
-                  <span class="tree-item-type">${item.ifc_type}</span>
-                </button>`
-            )
-            .join("")}
         </div>
       `
     )
     .join("");
+
+  body.querySelectorAll(".tree-group-header").forEach((header) => {
+    header.addEventListener("click", () => {
+      const group = header.closest(".tree-group");
+      if (group) group.classList.toggle("collapsed");
+    });
+  });
 
   body.querySelectorAll(".tree-item").forEach((el) => {
     el.addEventListener("click", () => {
@@ -89,14 +99,26 @@ export function renderTree() {
 
 function filterTree(query: string) {
   if (!_treeEl) return;
-  const items = _treeEl.querySelectorAll(".tree-item");
-  items.forEach((el) => {
-    const name =
-      el.querySelector(".tree-item-name")?.textContent?.toLowerCase() ?? "";
-    const type =
-      el.querySelector(".tree-item-type")?.textContent?.toLowerCase() ?? "";
-    const visible = name.includes(query) || type.includes(query);
-    (el as HTMLElement).style.display = visible ? "" : "none";
+
+  _treeEl.querySelectorAll(".tree-group").forEach((group) => {
+    let hasVisible = false;
+    group.querySelectorAll(".tree-item").forEach((el) => {
+      const name =
+        el.querySelector(".tree-item-name")?.textContent?.toLowerCase() ?? "";
+      const type =
+        el.querySelector(".tree-item-type")?.textContent?.toLowerCase() ?? "";
+      const visible = name.includes(query) || type.includes(query);
+      (el as HTMLElement).style.display = visible ? "" : "none";
+      if (visible) hasVisible = true;
+    });
+
+    if (query) {
+      (group as HTMLElement).style.display = hasVisible ? "" : "none";
+      if (hasVisible) group.classList.remove("collapsed");
+    } else {
+      (group as HTMLElement).style.display = "";
+      group.classList.add("collapsed");
+    }
   });
 }
 
